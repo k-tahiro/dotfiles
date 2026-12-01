@@ -47,7 +47,7 @@
 
 {{- /* ---- 3. 挿入（組み立て済みのデータを当てるだけ） ---- */ -}}
 
-{{- $settings = setValueAtPath "permissions" (mergeOverwrite $settings.permissions $permissions) $settings -}}
+{{- $settings = setValueAtPath "permissions" (mergeOverwrite (index $settings "permissions" | dict) $permissions) $settings -}}
 
 {{- if $hookPatch -}}
   {{- $hooks := default (dict) (index $settings "hooks") -}}
