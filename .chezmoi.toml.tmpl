@@ -9,12 +9,16 @@
 {{- $defaultIsHeadless := not (or $isWindows $isMac) -}}
 {{- $isHeadless := promptBool "Is this a headless machine" $defaultIsHeadless -}}
 
+{{- $defaultEmail := "14054951+k-tahiro@users.noreply.github.com" -}}
+{{- $email := promptString "Please enter your email for GitHub." $defaultEmail -}}
+
 {{- $brewPrefix := ternary "/opt/homebrew" "/home/linuxbrew/.linuxbrew" $isMac -}}
 
 [data]
     isWsl = {{ $isWsl }}
     isWork = {{ $isWork }}
     isHeadless = {{ $isHeadless }}
+    email = {{ $email | quote }}
     brewPrefix = {{ $brewPrefix | quote }}
     brewBin = "{{- $brewPrefix -}}/bin/brew"
 
