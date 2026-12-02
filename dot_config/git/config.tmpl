@@ -1,6 +1,6 @@
 [user]
     name = "Keisuke Hirota"
-    email = {{ .email }}
+    email = {{ .email | quote }}
 [credential "https://github.com"]
     helper =
     helper = !gh auth git-credential
