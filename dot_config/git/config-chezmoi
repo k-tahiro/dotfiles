@@ -2,5 +2,6 @@
     email = "14054951+k-tahiro@users.noreply.github.com"
 
 [credential]
+    username = "k-tahiro"
     helper =
     useHttpPath = true
