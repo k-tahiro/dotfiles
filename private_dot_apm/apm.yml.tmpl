@@ -15,12 +15,12 @@ targets:
 
 dependencies:
   apm:
-    - langfuse/skills
-    - helpfeel/cosense-cli
     - mattpocock/skills
     - nanaism/yomiyasu
 {{- if .isWork }}
 {{- else }}
+    - helpfeel/cosense-cli
+    - langfuse/skills
     - typesafe-ai/skills
 {{- end }}
   mcp:
