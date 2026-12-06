@@ -27,6 +27,10 @@
 "brew:gnupg" = "latest"
 {{- end }}
 {{- end }}
+{{- if eq .chezmoi.os "windows" }}
+"winget:Git.MinGit" = "latest"
+"winget:Microsoft.PowerShell" = "latest"
+{{- end }}
 
 {{- if .isWork }}
 # Workaround for https://github.com/jdx/mise/issues/15034
@@ -48,7 +52,9 @@ bottom = "latest"
 chezmoi = "latest"
 claude-code = "latest"
 direnv = "latest"
+{{- if ne .chezmoi.os "windows" }}
 eza = "latest"
+{{- end }}
 fd = "latest"
 fzf = "latest"
 gh = "latest"
