@@ -4,12 +4,10 @@ README.md
 CLAUDE.md
 AGENTS.md
 
-### macOS ###
+### OS ###
 {{ if ne .chezmoi.os "darwin" }}
 .config/karabiner
 {{ end }}
-
-### OS-specific scripts & shells ###
 {{ if eq .chezmoi.os "windows" }}
 .chezmoiscripts/*.sh
 .zshenv
