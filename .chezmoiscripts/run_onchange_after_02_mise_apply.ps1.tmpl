@@ -1,0 +1,39 @@
+$ErrorActionPreference = 'Stop'
+
+# miseのconfig.toml のハッシュ値が変わった（＝中身が書き換わった）時だけ実行されます
+# {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+
+function Refresh-Path {
+    $machinePath = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $userPath = [System.Environment]::GetEnvironmentVariable('Path', 'User')
+    $extra = @(
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'),
+        (Join-Path $env:LOCALAPPDATA 'mise\shims'),
+        (Join-Path $env:USERPROFILE '.local\bin')
+    ) | Where-Object { $_ -and (Test-Path $_) }
+    $env:PATH = (@($machinePath, $userPath) + $extra | Where-Object { $_ }) -join ';'
+}
+
+Refresh-Path
+
+if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
+    Write-Error "Error: mise is not installed. Please install mise first."
+    exit 1
+}
+
+# bootstrap のシステムパッケージ適用。権限不足等で失敗しても警告に留め、ユーザ権限の install/prune は継続する。
+# ※ winget バックエンドは prune 非対応のため、Windows では packages prune を実行しない。
+mise bootstrap --only packages -y
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning "mise bootstrap packages failed (elevation required or unsupported package?). Skipping system packages."
+}
+
+mise install -y
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+mise prune -y
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}

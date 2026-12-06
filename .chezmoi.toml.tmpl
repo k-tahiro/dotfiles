@@ -14,6 +14,10 @@
 
 {{- $brewPrefix := ternary "/opt/homebrew" "/home/linuxbrew/.linuxbrew" $isMac -}}
 
+{{- if $isWindows }}
+pager = ""
+
+{{- end }}
 [data]
     isWsl = {{ $isWsl }}
     isWork = {{ $isWork }}
@@ -25,6 +29,12 @@
 [edit]
     apply = true
     command = "nvim"
+{{- if $isWindows }}
+
+[interpreters.ps1]
+    command = "powershell"
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+{{- end }}
 
 [git]
     autoCommit = true

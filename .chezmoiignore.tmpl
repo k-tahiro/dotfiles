@@ -9,6 +9,15 @@ AGENTS.md
 .config/karabiner
 {{ end }}
 
+### OS-specific scripts & shells ###
+{{ if eq .chezmoi.os "windows" }}
+.chezmoiscripts/*.sh
+.zshenv
+.config/zsh
+{{ else }}
+.chezmoiscripts/*.ps1
+{{ end }}
+
 ### Claude Code ###
 {{ if not (lookPath "claude") }}
 .claude
