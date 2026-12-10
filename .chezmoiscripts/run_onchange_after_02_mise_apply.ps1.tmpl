@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-# miseのconfig.toml のハッシュ値が変わった（＝中身が書き換わった）時だけ実行されます
+# Re-runs only when dot_config/mise/config.toml.tmpl changes (ASCII-only for PowerShell 5.1 without BOM)
 # {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
 
 function Refresh-Path {
@@ -21,8 +21,8 @@ if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# bootstrap のシステムパッケージ適用。権限不足等で失敗しても警告に留め、ユーザ権限の install/prune は継続する。
-# ※ winget バックエンドは prune 非対応のため、Windows では packages prune を実行しない。
+# Apply bootstrap system packages; warn and continue if elevation is required or a package fails.
+# Note: winget does not support prune, so `mise bootstrap packages prune` is skipped on Windows.
 mise bootstrap --only packages -y
 if ($LASTEXITCODE -ne 0) {
     Write-Warning "mise bootstrap packages failed (elevation required or unsupported package?). Skipping system packages."
