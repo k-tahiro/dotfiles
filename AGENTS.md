@@ -2,6 +2,35 @@
 
 [chezmoi](https://www.chezmoi.io/) を使ったdotfiles管理リポジトリ。Windows / macOS / Linux (WSL含む) のマルチOS環境に対応し、Work/Private・GUI有無で設定を切り替える。
 
+## 開発ワークフロー（AI エージェント必須）
+
+AI エージェントによるファイル変更・コミット・プッシュは、**必ず専用 Git worktree から PR 作成まで行うこと**。メイン作業ツリー（`~/.local/share/chezmoi`）での直接編集や `main` への直接プッシュは禁止する。
+
+### 必須手順
+
+1. **最新 `origin/main` から専用 worktree と作業ブランチを作成**
+   ```bash
+   git fetch origin
+   git worktree add .worktrees/<task-name> -b <type>/<task-name> origin/main
+   ```
+   - `<type>` は `feat` / `fix` / `chore` / `docs` 等。Claude Code の worktree 機能を使う場合は `.claude/worktrees/<task-name>` でも可。
+2. **worktree 内で編集・検証**
+   - すべての編集と検証は worktree 内で完結させ、メイン作業ツリーは触らない。
+   - 検証時は `--source` で worktree を指定する（例: `chezmoi --source <worktree-path> diff`、`chezmoi execute-template -f <worktree-path>/<file.tmpl>`）。
+3. **worktree からコミット・プッシュ・PR 作成まで完了させる**
+   ```bash
+   git -C <worktree-path> push -u origin <branch>
+   gh pr create --base main --head <branch>
+   ```
+   - `main` ブランチへの直接プッシュ、およびユーザー確認なしのマージは禁止。
+4. **後片付け**
+   - PR 作成後（またはマージ後）に不要な worktree を `git worktree remove <worktree-path>` で削除する。
+
+### 機械的ガード
+
+- `.claude/settings.json`（Claude Code）と `.agents/hooks.json`（Antigravity）が共通の `PreToolUse` フック `.agents/hooks/enforce-worktree.mjs` を実行し、メイン作業ツリーでの直接編集・変更系 `git` 操作、および `main` への直接プッシュを自動ブロックする。
+- `.chezmoi.toml.tmpl` の `git.autoCommit` / `git.autoPush` はユーザー自身による `chezmoi edit` / `chezmoi add` 向けの設定であり、エージェントの PR ベース開発とは棲み分ける。
+
 ## よく使うコマンド
 
 ```bash

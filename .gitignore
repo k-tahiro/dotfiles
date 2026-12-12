@@ -1,2 +1,6 @@
 ### Local settings ###
 *.local
+
+### Git worktrees ###
+.worktrees/
+.claude/worktrees/
