@@ -17,6 +17,10 @@
 {{- if $isWindows }}
 pager = ""
 
+[interpreters.ps1]
+    command = "powershell"
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+
 {{- end }}
 [data]
     isWsl = {{ $isWsl }}
@@ -29,12 +33,6 @@ pager = ""
 [edit]
     apply = true
     command = "nvim"
-{{- if $isWindows }}
-
-[interpreters.ps1]
-    command = "powershell"
-    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
-{{- end }}
 
 [git]
     autoCommit = true

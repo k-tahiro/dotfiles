@@ -53,9 +53,6 @@ bottom = "latest"
 chezmoi = "latest"
 claude-code = "latest"
 direnv = "latest"
-{{- if ne .chezmoi.os "windows" }}
-eza = "latest"
-{{- end }}
 fd = "latest"
 fzf = "latest"
 gh = "latest"
@@ -77,6 +74,9 @@ zoxide = "latest"
 {{- if eq .chezmoi.os "darwin" }}
 colima = "latest"
 lima = "latest"
+{{- end }}
+{{- if ne .chezmoi.os "windows" }}
+eza = "latest"  # Windows uses winget:eza-community.eza (mise falls back to cargo)
 {{- end }}
 
 {{- if .isWork }}
