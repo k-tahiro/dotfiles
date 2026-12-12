@@ -15,6 +15,7 @@
 {{- $brewPrefix := ternary "/opt/homebrew" "/home/linuxbrew/.linuxbrew" $isMac -}}
 
 {{- if $isWindows }}
+# Windows 固有設定（pager はトップレベルキーのため [data] より前に配置）
 pager = ""
 
 [interpreters.ps1]

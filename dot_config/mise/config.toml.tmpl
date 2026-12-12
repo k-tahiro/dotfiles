@@ -71,12 +71,15 @@ yazi = "latest"
 yq = "latest"
 zoxide = "latest"
 
+{{- /* OS-specific tools */ -}}
 {{- if eq .chezmoi.os "darwin" }}
+# macOS
 colima = "latest"
 lima = "latest"
 {{- end }}
 {{- if ne .chezmoi.os "windows" }}
-eza = "latest"  # Windows uses winget:eza-community.eza (mise falls back to cargo)
+# Unix (Windows uses winget:eza-community.eza)
+eza = "latest"
 {{- end }}
 
 {{- if .isWork }}
