@@ -32,6 +32,10 @@
 # Workaround for https://github.com/jdx/mise/issues/15034
 [plugins]
 gcloud = "https://github.com/jdx/vfox-gcloud"
+
+[env]
+CLOUDSDK_PYTHON = {{ joinPath .chezmoi.homeDir ".local" "share" "gcloud" "venv" "bin" "python" | quote }}
+CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE = {{ joinPath .chezmoi.homeDir ".local" "share" "gcloud" "ca-certs.pem" | quote }}
 {{- end }}
 
 [settings]

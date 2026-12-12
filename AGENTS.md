@@ -92,6 +92,8 @@ MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Singl
 
 mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_02_mise_apply.sh.tmpl`、日次アップグレードは `run_after_03_mise_upgrade.sh` で運用する。
 
+`isWork` 環境向けの `gcloud` は、`mise` の `[env]` で `CLOUDSDK_PYTHON`（`uv` 管理の Python 3.13 専用 venv: `~/.local/share/gcloud/venv`）と `CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE`（`certifi` + OS トラストストアの結合 PEM: `~/.local/share/gcloud/ca-certs.pem`）を注入する。プロビジョニング共通処理は `.chezmoitemplates/gcloud-setup.sh` に切り出し、初回／設定変更時は `02_mise_apply` 内（`gcloud` 導入前）で、通常適用時は `run_after_05_gcloud_certs_sync.sh.tmpl` で毎回 OS 証明書バンドルを同期する。
+
 ### 環境分岐の仕組み
 
 `.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isWork` / `data.isHeadless` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
@@ -104,7 +106,7 @@ mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インス�
 |---|---|---|
 | `run_once_before_` | `chezmoi apply` の前、初回のみ | `01_mise_install` |
 | `run_onchange_after_` | `apply` の後、内容変化時のみ | `02_mise_apply` |
-| `run_after_` | `apply` の後、毎回 | `03_mise_upgrade` |
+| `run_after_` | `apply` の後、毎回 | `03_mise_upgrade` / `05_gcloud_certs_sync` |
 
 > timing（`_once_` / `_onchange_`）と position（`_before_` / `_after_`）の修飾子は組み合わせて使う。
 

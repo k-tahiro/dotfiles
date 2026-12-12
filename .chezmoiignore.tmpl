@@ -9,6 +9,11 @@ AGENTS.md
 .config/karabiner
 {{ end }}
 
+### Work ###
+{{ if not .isWork }}
+.chezmoiscripts/*_gcloud_*
+{{ end }}
+
 ### Claude Code ###
 {{ if not (lookPath "claude") }}
 .claude
