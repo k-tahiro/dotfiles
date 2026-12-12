@@ -1,0 +1,16 @@
+{
+  "enforce-worktree": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/enforce-worktree.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
