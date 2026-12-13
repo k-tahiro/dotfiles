@@ -1,0 +1,39 @@
+$ErrorActionPreference = 'Stop'
+
+# Re-runs only when dot_config/mise/config.toml.tmpl changes (ASCII-only for PowerShell 5.1 without BOM)
+# {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+
+function Refresh-Path {
+    $machinePath = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $userPath = [System.Environment]::GetEnvironmentVariable('Path', 'User')
+    $extra = @(
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'),
+        (Join-Path $env:LOCALAPPDATA 'mise\shims'),
+        (Join-Path $env:USERPROFILE '.local\bin')
+    ) | Where-Object { $_ -and (Test-Path $_) }
+    $env:PATH = (@($machinePath, $userPath) + $extra | Where-Object { $_ }) -join ';'
+}
+
+Refresh-Path
+
+if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
+    Write-Error "Error: mise is not installed. Please install mise first."
+    exit 1
+}
+
+# Apply bootstrap system packages; warn and continue if elevation is required or a package fails.
+# Note: winget does not support prune, so `mise bootstrap packages prune` is skipped on Windows.
+mise bootstrap --only packages -y
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning "mise bootstrap packages failed (elevation required or unsupported package?). Skipping system packages."
+}
+
+mise install -y
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+mise prune -y
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
