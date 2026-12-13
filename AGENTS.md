@@ -90,9 +90,9 @@ MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Singl
 
 > Homebrew 自体は mise の `brew:` / `brew-cask:` バックエンドのランタイム依存としてのみ動作する。Homebrew を直接インストールするスクリプトは存在しない。
 
-mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_02_mise_apply.sh.tmpl`、日次アップグレードは `run_after_03_mise_upgrade.sh` で運用する。
+mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_03_mise_apply.sh.tmpl`、日次アップグレードは `run_after_04_mise_upgrade.sh` で運用する。
 
-`isWork` 環境向けの `gcloud` は、`mise` の `[env]` で `CLOUDSDK_PYTHON`（`uv` 管理の Python 3.13 専用 venv: `~/.local/share/gcloud/venv`）と `CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE`（`certifi` + OS トラストストアの結合 PEM: `~/.local/share/gcloud/ca-certs.pem`）を注入する。プロビジョニング共通処理は `.chezmoitemplates/gcloud-setup.sh` に切り出し、初回／設定変更時は `02_mise_apply` 内（`gcloud` 導入前）で、通常適用時は `run_after_05_gcloud_certs_sync.sh.tmpl` で毎回 OS 証明書バンドルを同期する。
+`isWork` 環境向けの `gcloud` は、`mise` の `[env]` で `CLOUDSDK_PYTHON`（`uv` 管理の Python 3.13 専用 venv: `~/.local/share/gcloud/venv`）と `CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE`（`certifi` + OS トラストストアの結合 PEM: `~/.local/share/gcloud/ca-certs.pem`）を注入する。`03_mise_apply` の前に毎回実行される `run_after_02_gcloud_setup.sh`（`.chezmoiignore.tmpl` で `not .isWork` を除外）が、専用 venv の作成と OS 証明書バンドルの同期を担う。
 
 ### 環境分岐の仕組み
 
@@ -105,8 +105,8 @@ mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インス�
 | プレフィックス | 実行タイミング | 現在の使用例 |
 |---|---|---|
 | `run_once_before_` | `chezmoi apply` の前、初回のみ | `01_mise_install` |
-| `run_onchange_after_` | `apply` の後、内容変化時のみ | `02_mise_apply` |
-| `run_after_` | `apply` の後、毎回 | `03_mise_upgrade` / `05_gcloud_certs_sync` |
+| `run_onchange_after_` | `apply` の後、内容変化時のみ | `03_mise_apply` |
+| `run_after_` | `apply` の後、毎回 | `02_gcloud_setup` / `04_mise_upgrade` / `05_apm_install` |
 
 > timing（`_once_` / `_onchange_`）と position（`_before_` / `_after_`）の修飾子は組み合わせて使う。
 
@@ -129,7 +129,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 
 **追加時の必須チェック**：
 
-1. **ベース名の一意性** — chezmoi は `run_<timing>[_<position>]_` を除いた残り（`<NN>_<tool>..._<action>`）でスクリプトを識別する。**同じベース名が複数存在すると `inconsistent state` エラーで `chezmoi diff` が失敗する**。特に同じ `tool` を複数タイミングで扱う場合は `action` で必ず区別する（例：`01_mise_install`（バイナリ導入）と `02_mise_apply`（config 適用））。
+1. **ベース名の一意性** — chezmoi は `run_<timing>[_<position>]_` を除いた残り（`<NN>_<tool>..._<action>`）でスクリプトを識別する。**同じベース名が複数存在すると `inconsistent state` エラーで `chezmoi diff` が失敗する**。特に同じ `tool` を複数タイミングで扱う場合は `action` で必ず区別する（例：`01_mise_install`（バイナリ導入）と `03_mise_apply`（config 適用））。
 2. **番号はパイプライン全体**で振る — `run_once_before_*` の最大値より大きい数字を次の `run_onchange_after_*` に振る、という流れ。
 3. **アクション動詞の明示** — 末尾に必ず動詞を付ける。`01_brew` のような動詞なしの名前は禁止。
 4. **冪等性** — `run_once_*` はリネーム・状態リセット・chezmoi バージョンアップ等で再実行され得る。冒頭に `command -v <tool> &> /dev/null` 等のガードを入れ、既存環境では `exit 0` で no-op にする。
