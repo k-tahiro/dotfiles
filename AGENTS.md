@@ -85,14 +85,10 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 ### MCP サーバー設定
 
-MCP サーバーおよびエージェントスキルは APM（mise の `[tools]` で導入）で配布する。管理定義は `private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）：
+MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する。
 
-| サーバー | 定義 |
-|---|---|
-| `github` | `io.github.github/github-mcp-server`（HTTP transport, `Authorization: Bearer ${GITHUB_TOKEN}`） |
-| `serena` | `oraios/serena` |
-
-`targets` は `lookPath` で `claude` / `codex` / `opencode` の有無を判定し、存在するツールにのみ設定を配布する。リポジトリ内で明示管理するのは共通（`mattpocock/skills`, `nanaism/yomiyasu`, 上記 MCP）と Private（`not .isWork`: `helpfeel/cosense-cli`, `langfuse/skills`, `typesafe-ai/skills`）のみであり、Work 環境（`.isWork`）では既存の `~/.apm/apm.yml` に含まれる `dependencies.apm` / `dependencies.mcp`（アドホックに追加したスキル/MCP）や `scripts` を保持したまま不足している共通エントリのみ補完する（Private 環境では共通＋Private の内容で宣言的に上書きする）。
+- `targets` は `lookPath` で導入済みツールを判定して動的に出し分ける。
+- リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -108,17 +104,11 @@ MCP サーバーおよびエージェントスキルは APM（mise の `[tools]`
 
 ### ツール管理の責務分担
 
-**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。リポジトリ内では**共通**と **Private（`not .isWork`）** の CLI ツール・言語ランタイム・システムパッケージのみを明示管理する。
+**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLI ツール・言語ランタイム（`[tools]`）とシステムパッケージ（`[bootstrap.packages]`）を集約する。
 
-- **Work 環境でのアドホック管理** — `.isWork` が `true` の環境では、`[settings.write_targets]` で `tools` / `packages` の書き込み先を `~/.config/mise/config.local.toml` に向ける。Work 固有のツールやシステムパッケージは `mise use -g` / `mise bootstrap packages use -g` でローカルにアドホック管理し、必要であれば `[settings]`（例: `disable_backends`）も `config.local.toml` で上書きする。
-- **`[tools]`** — CLI と言語ランタイム。共通: `apm`, `bat`, `bottom`, `chezmoi`, `claude-code`, `direnv`, `eza`（非 Windows）, `fd`, `fzf`, `gh`, `ghq`, `herdr`, `jq`, `lazygit`, `marp-cli`, `neovim`, `node` (lts), `ripgrep`, `rtk`, `starship`, `uv`, `yazi`, `yq`, `zoxide`（macOS のみ `colima`, `lima`）。Private 限定（`not .isWork`）: `opencode`, `bun`, `pi`, `npm:@deepseek-ai/dsh`, `pnpm`, `npm:zenn-cli`, `npm:@helpfeel/cosense-cli`
-- **`[bootstrap.packages]`** — バックエンド指定付きのパッケージ
-  - `apt:` — Linux（`apt` がある場合）。例: `build-essential`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
-  - `brew:` — macOS の CLI パッケージ。例: `gcc`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
-  - `brew-cask:` — macOS の GUI アプリ。例: `claude`, `codexbar`, `firefox`, `ghostty`, `karabiner-elements`, `obsidian`, `raycast`, `rectangle`, `visual-studio-code`, `zed`
-  - `winget:` — Windows のパッケージ。例: `Git.MinGit`, `Microsoft.PowerShell`, `eza-community.eza`
-
-> Homebrew 自体は mise の `brew:` / `brew-cask:` バックエンドのランタイム依存としてのみ動作する。Homebrew を直接インストールするスクリプトは存在しない。
+- リポジトリで宣言的に管理するのは**共通**と **Private（`not .isWork`）** のみ。
+- マシン固有・アドホックな依存関係は `[settings.write_targets]` により chezmoi 管理外の `~/.config/mise/config.local.toml` へ書き出す設計とし、`config.toml` と分離する（`[settings]` のローカル上書きも同ファイルで行う）。
+- OS 固有のシステムパッケージは `[bootstrap.packages]` に集約し、Homebrew 自体は mise バックエンドのランタイム依存としてのみ扱う（直接インストールするスクリプトは持たない）。具体的な一覧は `dot_config/mise/config.toml.tmpl` を参照する。
 
 mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_02_mise_apply.sh.tmpl`、日次アップグレードは `run_after_03_mise_upgrade.sh` で運用する。
 
@@ -178,7 +168,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
-| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を管理し、Work 環境のローカル追記を保持） |
+| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |

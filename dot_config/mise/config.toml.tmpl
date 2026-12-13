@@ -31,13 +31,11 @@
 
 [settings]
 disable_backends = ["asdf", "ubi", "vfox"]
-{{- if .isWork }}
 
-# Work 用の依存関係は config.local.toml でアドホックに管理する
+# アドホックな依存関係は chezmoi 管理外の config.local.toml へ書き出す
 [settings.write_targets]
 tools = "~/.config/mise/config.local.toml"
 packages = "~/.config/mise/config.local.toml"
-{{- end }}
 
 [tools]
 apm = "latest"
