@@ -22,10 +22,6 @@
 "brew-cask:scroll-reverser" = "latest"
 "brew-cask:visual-studio-code" = "latest"
 "brew-cask:zed" = "latest"
-{{- if .isWork }}
-"brew:git-secret" = "latest"
-"brew:gnupg" = "latest"
-{{- end }}
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
 "winget:Git.MinGit" = "latest"
@@ -33,17 +29,14 @@
 "winget:eza-community.eza" = "latest"
 {{- end }}
 
-{{- if .isWork }}
-# Workaround for https://github.com/jdx/mise/issues/15034
-[plugins]
-gcloud = "https://github.com/jdx/vfox-gcloud"
-{{- end }}
-
 [settings]
-{{- if .isWork }}
-disable_backends = []
-{{- else }}
 disable_backends = ["asdf", "ubi", "vfox"]
+{{- if .isWork }}
+
+# Work 用の依存関係は config.local.toml でアドホックに管理する
+[settings.write_targets]
+tools = "~/.config/mise/config.local.toml"
+packages = "~/.config/mise/config.local.toml"
 {{- end }}
 
 [tools]
@@ -82,19 +75,7 @@ lima = "latest"
 eza = "latest"
 {{- end }}
 
-{{- if .isWork }}
-# Docker
-crane = "latest"
-docker-cli = "latest"
-docker-compose = "latest"
-"aqua:docker/buildx" = "latest"
-
-# Cloud
-aws-cli = "latest"
-gcloud = "latest"  # only hosted on asdf or vfox
-terraform = "latest"
-"aqua:DataDog/pup" = "latest"
-{{- else }}
+{{- if not .isWork }}
 # OpenCode
 opencode = "latest"
 bun = "latest"

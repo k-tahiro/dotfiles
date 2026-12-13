@@ -85,14 +85,14 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 ### MCP サーバー設定
 
-MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Single Source of Truth は `private_dot_apm/apm.yml.tmpl`（→ `~/.apm/apm.yml`）の `dependencies.mcp`：
+MCP サーバーおよびエージェントスキルは APM（mise の `[tools]` で導入）で配布する。管理定義は `private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）：
 
 | サーバー | 定義 |
 |---|---|
-| `github` | `github-mcp-server-stdio`（`dot_local/bin/executable_github-mcp-server-stdio`） |
+| `github` | `io.github.github/github-mcp-server`（HTTP transport, `Authorization: Bearer ${GITHUB_TOKEN}`） |
 | `serena` | `oraios/serena` |
 
-`targets` は `lookPath` で `claude` / `codex` / `opencode` の有無を判定し、存在するツールにのみ MCP 設定を配布する。`github-mcp-server-stdio` はトークンを設定ファイルに保存せず、起動のたびに `gh auth token` から取得する。
+`targets` は `lookPath` で `claude` / `codex` / `opencode` の有無を判定し、存在するツールにのみ設定を配布する。リポジトリ内で明示管理するのは共通（`mattpocock/skills`, `nanaism/yomiyasu`, 上記 MCP）と Private（`not .isWork`: `helpfeel/cosense-cli`, `langfuse/skills`, `typesafe-ai/skills`）のみであり、Work 環境（`.isWork`）では既存の `~/.apm/apm.yml` に含まれる `dependencies.apm` / `dependencies.mcp`（アドホックに追加したスキル/MCP）や `scripts` を保持したまま不足している共通エントリのみ補完する（Private 環境では共通＋Private の内容で宣言的に上書きする）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -108,14 +108,15 @@ MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Singl
 
 ### ツール管理の責務分担
 
-**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLIツール・言語ランタイム・システムパッケージを集約する。
+**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。リポジトリ内では**共通**と **Private（`not .isWork`）** の CLI ツール・言語ランタイム・システムパッケージのみを明示管理する。
 
-- **`[tools]`** — CLI と言語ランタイム。`bat`, `bottom`, `bun`, `chezmoi`, `direnv`, `eza`, `fd`, `fzf`, `gh`, `ghq`, `herdr`, `jq`, `lazygit`, `neovim`, `node` (lts), `ripgrep`, `rtk`, `starship`, `uv`, `yazi`, `yq`, `zoxide` など。Work 限定: `aws-cli`, `azure-cli`, `claude-code`, `copilot-cli`, `codex`, `crane`, `docker-cli`, `docker-compose`, `terraform` (1.9.7 pin), `aqua:DataDog/pup`, `aqua:docker/buildx`。Private 限定: `opencode`
+- **Work 環境でのアドホック管理** — `.isWork` が `true` の環境では、`[settings.write_targets]` で `tools` / `packages` の書き込み先を `~/.config/mise/config.local.toml` に向ける。Work 固有のツールやシステムパッケージは `mise use -g` / `mise bootstrap packages use -g` でローカルにアドホック管理し、必要であれば `[settings]`（例: `disable_backends`）も `config.local.toml` で上書きする。
+- **`[tools]`** — CLI と言語ランタイム。共通: `apm`, `bat`, `bottom`, `chezmoi`, `claude-code`, `direnv`, `eza`（非 Windows）, `fd`, `fzf`, `gh`, `ghq`, `herdr`, `jq`, `lazygit`, `marp-cli`, `neovim`, `node` (lts), `ripgrep`, `rtk`, `starship`, `uv`, `yazi`, `yq`, `zoxide`（macOS のみ `colima`, `lima`）。Private 限定（`not .isWork`）: `opencode`, `bun`, `pi`, `npm:@deepseek-ai/dsh`, `pnpm`, `npm:zenn-cli`, `npm:@helpfeel/cosense-cli`
 - **`[bootstrap.packages]`** — バックエンド指定付きのパッケージ
   - `apt:` — Linux（`apt` がある場合）。例: `build-essential`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
-  - `brew:` — macOS の CLI パッケージ。例: `gcc`, `git-secret`, `gnupg`（work のみ）
-  - `brew-cask:` — macOS の GUI アプリ。例: `arc`, `claude`, `codex-app`, `ghostty`, `karabiner-elements`, `raycast`, `rectangle`, `visual-studio-code`, `zed`, `zen`
-  - `aqua:` — GitHub API 依存の強いツール（`DataDog/pup`, `docker/buildx`）
+  - `brew:` — macOS の CLI パッケージ。例: `gcc`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
+  - `brew-cask:` — macOS の GUI アプリ。例: `claude`, `codexbar`, `firefox`, `ghostty`, `karabiner-elements`, `obsidian`, `raycast`, `rectangle`, `visual-studio-code`, `zed`
+  - `winget:` — Windows のパッケージ。例: `Git.MinGit`, `Microsoft.PowerShell`, `eza-community.eza`
 
 > Homebrew 自体は mise の `brew:` / `brew-cask:` バックエンドのランタイム依存としてのみ動作する。Homebrew を直接インストールするスクリプトは存在しない。
 
@@ -177,7 +178,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
-| `private_dot_apm/apm.yml.tmpl` | APM プロジェクト定義（MCP サーバーの Single Source of Truth） |
+| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を管理し、Work 環境のローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |

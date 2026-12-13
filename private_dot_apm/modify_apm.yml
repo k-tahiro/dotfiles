@@ -1,0 +1,109 @@
+{{- /* chezmoi:modify-template */ -}}
+
+{{- /* ---- 1. 入力 ---- */ -}}
+{{- $config := fromYaml (default "" .chezmoi.stdin) -}}
+{{- if not (kindIs "map" $config) -}}
+  {{- $config = dict -}}
+{{- end -}}
+
+{{- /* ---- 2. 共通・Private 管理対象 ---- */ -}}
+{{- $targets := list -}}
+{{- range (list "claude" "codex" "opencode") -}}
+  {{- if lookPath . -}}
+    {{- $targets = append $targets . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $managedApm := list
+  "mattpocock/skills"
+  "nanaism/yomiyasu"
+-}}
+{{- if not .isWork -}}
+  {{- $managedApm = concat $managedApm (list
+    "helpfeel/cosense-cli"
+    "langfuse/skills"
+    "typesafe-ai/skills"
+  ) -}}
+{{- end -}}
+
+{{- $managedMcp := list
+  (dict
+    "name" "io.github.github/github-mcp-server"
+    "transport" "http"
+    "headers" (dict "Authorization" "Bearer ${GITHUB_TOKEN}")
+  )
+  "oraios/serena"
+-}}
+
+{{- /* ---- 3. Work は既存エントリを保持して不足分のみ追加、Private は宣言的に上書き ---- */ -}}
+{{- $out := dict -}}
+{{- $scripts := dict -}}
+{{- $deps := dict -}}
+
+{{- if .isWork -}}
+  {{- $out = deepCopy $config -}}
+  {{- $rawScripts := index $config "scripts" -}}
+  {{- if kindIs "map" $rawScripts -}}
+    {{- $scripts = $rawScripts -}}
+  {{- end -}}
+  {{- $existingDeps := index $config "dependencies" -}}
+  {{- if not (kindIs "map" $existingDeps) -}}
+    {{- $existingDeps = dict -}}
+  {{- end -}}
+  {{- $apmDeps := list -}}
+  {{- $rawApm := index $existingDeps "apm" -}}
+  {{- if kindIs "slice" $rawApm -}}
+    {{- $apmDeps = $rawApm -}}
+  {{- end -}}
+  {{- range $pkg := $managedApm -}}
+    {{- if not (has $pkg $apmDeps) -}}
+      {{- $apmDeps = append $apmDeps $pkg -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $mcpDeps := list -}}
+  {{- $rawMcp := index $existingDeps "mcp" -}}
+  {{- if kindIs "slice" $rawMcp -}}
+    {{- $mcpDeps = $rawMcp -}}
+  {{- end -}}
+  {{- range $srv := $managedMcp -}}
+    {{- $srvName := $srv -}}
+    {{- if kindIs "map" $srv -}}
+      {{- $srvName = default "" (index $srv "name") -}}
+    {{- end -}}
+    {{- $found := false -}}
+    {{- range $cur := $mcpDeps -}}
+      {{- if kindIs "map" $cur -}}
+        {{- $curName := default "" (index $cur "name") -}}
+        {{- if and (ne $curName "") (eq $curName $srvName) -}}
+          {{- $found = true -}}
+        {{- end -}}
+      {{- else if kindIs "string" $cur -}}
+        {{- if eq $cur $srvName -}}
+          {{- $found = true -}}
+        {{- end -}}
+      {{- else if eq $cur $srv -}}
+        {{- $found = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $found -}}
+      {{- $mcpDeps = append $mcpDeps $srv -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $deps = mergeOverwrite (deepCopy $existingDeps) (dict "apm" $apmDeps "mcp" $mcpDeps) -}}
+{{- else -}}
+  {{- $deps = dict "apm" $managedApm "mcp" $managedMcp -}}
+{{- end -}}
+
+{{- /* ---- 4. 組み立て・出力 ---- */ -}}
+{{- $out = setValueAtPath "name" "k-tahiro" $out -}}
+{{- $out = setValueAtPath "version" "1.0.0" $out -}}
+{{- $out = setValueAtPath "description" "APM project for k-tahiro" $out -}}
+{{- $out = setValueAtPath "author" "k-tahiro" $out -}}
+{{- $out = setValueAtPath "targets" $targets $out -}}
+{{- $out = setValueAtPath "dependencies" $deps $out -}}
+{{- $out = setValueAtPath "includes" "auto" $out -}}
+{{- $out = setValueAtPath "scripts" $scripts $out -}}
+
+{{- $out | toYaml -}}
