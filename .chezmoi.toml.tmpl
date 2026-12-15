@@ -3,8 +3,8 @@
 {{- $isWsl := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
 {{- $isLinux := and (eq .chezmoi.os "linux") (not $isWsl) -}}
 
-{{- $defaultIsWork := or $isMac $isLinux -}}
-{{- $isWork := promptBool "Is this a work machine" $defaultIsWork -}}
+{{- $defaultIsPrivate := false -}}
+{{- $isPrivate := promptBool "Is this a private machine" $defaultIsPrivate -}}
 
 {{- $defaultIsHeadless := not (or $isWindows $isMac) -}}
 {{- $isHeadless := promptBool "Is this a headless machine" $defaultIsHeadless -}}
@@ -25,7 +25,7 @@ pager = ""
 {{- end }}
 [data]
     isWsl = {{ $isWsl }}
-    isWork = {{ $isWork }}
+    isPrivate = {{ $isPrivate }}
     isHeadless = {{ $isHeadless }}
     email = {{ $email | quote }}
     brewPrefix = {{ $brewPrefix | quote }}

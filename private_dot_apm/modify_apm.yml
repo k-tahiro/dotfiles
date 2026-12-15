@@ -31,7 +31,7 @@ private:
 
 {{- $managedApm := default (list) $spec.common.apm -}}
 {{- $managedMcp := default (list) $spec.common.mcp -}}
-{{- if not .isWork -}}
+{{- if .isPrivate -}}
   {{- $managedApm = concat $managedApm (default (list) $spec.private.apm) -}}
   {{- $managedMcp = concat $managedMcp (default (list) $spec.private.mcp) -}}
 {{- end -}}

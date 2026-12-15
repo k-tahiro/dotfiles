@@ -72,7 +72,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 | 変数 | 意味 |
 |---|---|
 | `data.isWsl` | WSL 環境か（`.chezmoi.os == "linux"` かつ kernel に `microsoft` を含む） |
-| `data.isWork` | `promptBool "Is this a work machine"`（既定: 非 Windows かつ WSL 以外で true） |
+| `data.isPrivate` | `promptBool "Is this a private machine"`（既定: false） |
 | `data.isHeadless` | `promptBool "Is this a headless machine"`（既定: Windows / macOS 以外で true） |
 | `data.brewPrefix` | `/opt/homebrew`（macOS）/ `/home/linuxbrew/.linuxbrew`（その他） |
 | `data.brewBin` | `${brewPrefix}/bin/brew` |
@@ -88,7 +88,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する（YAML 定義ブロックとマージ処理を 1 ファイルにまとめているため `chezmoi edit ~/.apm/apm.yml` でそのまま編集できる）。
 
 - 配備先（`targets`）はリポジトリ側で固定せず、APM の自動検出またはローカル設定（`~/.apm/config.json` や `~/.apm/apm.yml` の `targets`）に委ねる。
-- リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
+- リポジトリで明示管理するのは共通と Private（`.isPrivate`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -106,7 +106,7 @@ MCP サーバーおよびエージェントスキルは APM（mise 管理）で�
 
 **Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLI ツール・言語ランタイム（`[tools]`）とシステムパッケージ（`[bootstrap.packages]`）を集約する。
 
-- リポジトリで宣言的に管理するのは**共通**と **Private（`not .isWork`）** のみ。
+- リポジトリで宣言的に管理するのは**共通**と **Private（`.isPrivate`）** のみ。
 - マシン固有・アドホックな依存関係は `[settings.write_targets]` により chezmoi 管理外の `~/.config/mise/config.local.toml` へ書き出す設計とし、`config.toml` と分離する（`[settings]` のローカル上書きも同ファイルで行う）。
 - OS 固有のシステムパッケージは `[bootstrap.packages]` に集約し、Homebrew 自体は mise バックエンドのランタイム依存としてのみ扱う（直接インストールするスクリプトは持たない）。具体的な一覧は `dot_config/mise/config.toml.tmpl` を参照する。
 
@@ -114,7 +114,7 @@ mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インス�
 
 ### 環境分岐の仕組み
 
-`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isWork` / `data.isHeadless` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
+`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isPrivate` / `data.isHeadless` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
 
 ### スクリプト実行条件
 
