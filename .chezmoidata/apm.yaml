@@ -1,0 +1,26 @@
+apm:
+  name: k-tahiro
+  version: 1.0.0
+  description: APM project for k-tahiro
+  author: k-tahiro
+  includes: auto
+  targets:
+    - claude
+    - codex
+    - opencode
+  common:
+    apm:
+      - mattpocock/skills
+      - nanaism/yomiyasu
+    mcp:
+      - name: io.github.github/github-mcp-server
+        transport: http
+        headers:
+          Authorization: "Bearer ${GITHUB_TOKEN}"
+      - oraios/serena
+  private:
+    apm:
+      - helpfeel/cosense-cli
+      - langfuse/skills
+      - typesafe-ai/skills
+    mcp: []

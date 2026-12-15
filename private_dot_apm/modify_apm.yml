@@ -3,19 +3,16 @@
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
 
 {{- $targets := list -}}
-{{- range (list "claude" "codex" "opencode") -}}
+{{- range .apm.targets -}}
   {{- if lookPath . -}}{{- $targets = append $targets . -}}{{- end -}}
 {{- end -}}
 
-{{- $managedApm := list "mattpocock/skills" "nanaism/yomiyasu" -}}
+{{- $managedApm := default (list) .apm.common.apm -}}
+{{- $managedMcp := default (list) .apm.common.mcp -}}
 {{- if not .isWork -}}
-  {{- $managedApm = concat $managedApm (list "helpfeel/cosense-cli" "langfuse/skills" "typesafe-ai/skills") -}}
+  {{- $managedApm = concat $managedApm (default (list) .apm.private.apm) -}}
+  {{- $managedMcp = concat $managedMcp (default (list) .apm.private.mcp) -}}
 {{- end -}}
-
-{{- $managedMcp := dict
-  "io.github.github/github-mcp-server" (dict "name" "io.github.github/github-mcp-server" "transport" "http" "headers" (dict "Authorization" "Bearer ${GITHUB_TOKEN}"))
-  "oraios/serena" "oraios/serena"
--}}
 
 {{- $deps := default (dict) (index $config "dependencies") -}}
 {{- $apm := default (list) (index $deps "apm") -}}
@@ -24,18 +21,20 @@
 {{- end -}}
 
 {{- $mcp := default (list) (index $deps "mcp") -}}
-{{- range $key, $val := $managedMcp -}}
-  {{- if not (contains $key (toJson $mcp)) -}}{{- $mcp = append $mcp $val -}}{{- end -}}
+{{- range $managedMcp -}}
+  {{- $key := . -}}
+  {{- if kindIs "map" . -}}{{- $key = index . "name" -}}{{- end -}}
+  {{- if not (contains $key (toJson $mcp)) -}}{{- $mcp = append $mcp . -}}{{- end -}}
 {{- end -}}
 
 {{- $deps = setValueAtPath "apm" $apm $deps -}}
 {{- $deps = setValueAtPath "mcp" $mcp $deps -}}
 {{- $config = mergeOverwrite $config (dict
-  "name" "k-tahiro"
-  "version" "1.0.0"
-  "description" "APM project for k-tahiro"
-  "author" "k-tahiro"
-  "includes" "auto"
+  "name" .apm.name
+  "version" .apm.version
+  "description" .apm.description
+  "author" .apm.author
+  "includes" .apm.includes
   "scripts" (default (dict) (index $config "scripts"))
 ) -}}
 {{- $config = setValueAtPath "targets" $targets $config -}}
