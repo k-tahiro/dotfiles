@@ -1,6 +1,6 @@
 ## このリポジトリについて
 
-[chezmoi](https://www.chezmoi.io/) を使ったdotfiles管理リポジトリ。Windows / macOS / Linux (WSL含む) のマルチOS環境に対応し、OS・GUI有無・メールアドレスに応じて設定を切り替える。
+[chezmoi](https://www.chezmoi.io/) を使ったdotfiles管理リポジトリ。Windows / macOS / Linux (WSL含む) のマルチOS環境に対応し、OS・メールアドレスに応じて設定を切り替える。
 
 ## 開発ワークフロー（AI エージェント必須）
 
@@ -72,11 +72,9 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 | 変数 | 意味 |
 |---|---|
 | `data.isWsl` | WSL 環境か（`.chezmoi.os == "linux"` かつ kernel に `microsoft` を含む） |
-| `data.isHeadless` | `promptBool "Is this a headless machine"`（既定: Windows / macOS 以外で true） |
-| `data.brewPrefix` | `/opt/homebrew`（macOS）/ `/home/linuxbrew/.linuxbrew`（その他） |
-| `data.brewBin` | `${brewPrefix}/bin/brew` |
+| `data.email` | `promptString "Please enter your email for GitHub."`（個人用/Work の Git メール切替用） |
 
-> OS 判定はテンプレートローカル変数 `$isWindows` / `$isMac` / `$isWsl` / `$isLinux` として存在するが、これらは `[data]` にはエクスポートされない。テンプレートから OS を見るときは `.chezmoi.os` を直接参照する。
+> テンプレートから OS を判定するときは `.chezmoi.os` を直接参照する。
 
 > Homebrew パッケージ定義はかつて `.chezmoidata/homebrew.toml` だったが、`dot_config/mise/config.toml.tmpl` の `[bootstrap.packages]`（`brew:` / `brew-cask:` バックエンド）に統合済み。Single Source of Truth は mise。
 
@@ -113,7 +111,7 @@ mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インス�
 
 ### 環境分岐の仕組み
 
-`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isHeadless` / `data.email` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
+`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.email` を確定する。OS・WSL 判定（`.chezmoi.os` / `data.isWsl`）は自動で行われる。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
 
 ### スクリプト実行条件
 

@@ -183,7 +183,7 @@ omos() {
 # 6. プラグイン (Plugins)
 # ------------------------------------------
 {{- if eq .chezmoi.os "darwin" }}
-SHARE_DIR="{{- .brewPrefix -}}/share"
+SHARE_DIR="/opt/homebrew/share"
 {{- else }}
 SHARE_DIR="/usr/share"
 {{- end }}

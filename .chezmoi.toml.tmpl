@@ -1,15 +1,8 @@
 {{- $isWindows := eq .chezmoi.os "windows" -}}
-{{- $isMac := eq .chezmoi.os "darwin" -}}
 {{- $isWsl := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
-{{- $isLinux := and (eq .chezmoi.os "linux") (not $isWsl) -}}
-
-{{- $defaultIsHeadless := not (or $isWindows $isMac) -}}
-{{- $isHeadless := promptBool "Is this a headless machine" $defaultIsHeadless -}}
 
 {{- $defaultEmail := "14054951+k-tahiro@users.noreply.github.com" -}}
 {{- $email := promptString "Please enter your email for GitHub." $defaultEmail -}}
-
-{{- $brewPrefix := ternary "/opt/homebrew" "/home/linuxbrew/.linuxbrew" $isMac -}}
 
 {{- if $isWindows }}
 # Windows 固有設定（pager はトップレベルキーのため [data] より前に配置）
@@ -22,10 +15,7 @@ pager = ""
 {{- end }}
 [data]
     isWsl = {{ $isWsl }}
-    isHeadless = {{ $isHeadless }}
     email = {{ $email | quote }}
-    brewPrefix = {{ $brewPrefix | quote }}
-    brewBin = "{{- $brewPrefix -}}/bin/brew"
 
 [edit]
     apply = true
