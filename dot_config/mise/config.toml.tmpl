@@ -1,30 +1,41 @@
 [bootstrap.packages]
 {{- if lookPath "apt" }}
+# Linux (apt)
 "apt:build-essential" = "latest"
 "apt:zsh-autosuggestions" = "latest"
 "apt:zsh-syntax-highlighting" = "latest"
 {{- end }}
 {{- if eq .chezmoi.os "darwin" }}
+# macOS - CLI
 "brew:eza" = "latest"
 "brew:gcc" = "latest"
 "brew:zsh-autosuggestions" = "latest"
 "brew:zsh-syntax-highlighting" = "latest"
-"brew-cask:claude" = "latest"
-"brew-cask:codexbar" = "latest"
-"brew-cask:firefox" = "latest"
+
+# macOS - Fonts
 "brew-cask:font-hackgen-nerd" = "latest"
 "brew-cask:font-moralerspace" = "latest"
 "brew-cask:font-udev-gothic-nf" = "latest"
+
+# macOS - Terminal & Editors
 "brew-cask:ghostty" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+"brew-cask:zed" = "latest"
+
+# macOS - AI
+"brew-cask:claude" = "latest"
+"brew-cask:codexbar" = "latest"
+
+# macOS - Apps & Utilities
+"brew-cask:firefox" = "latest"
 "brew-cask:karabiner-elements" = "latest"
 "brew-cask:obsidian" = "latest"
 "brew-cask:raycast" = "latest"
 "brew-cask:rectangle" = "latest"
 "brew-cask:scroll-reverser" = "latest"
-"brew-cask:visual-studio-code" = "latest"
-"brew-cask:zed" = "latest"
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
+# Windows (winget)
 "winget:Git.MinGit" = "latest"
 "winget:Microsoft.PowerShell" = "latest"
 "winget:eza-community.eza" = "latest"
@@ -39,42 +50,57 @@ tools = "~/.config/mise/config.local.toml"
 packages = "~/.config/mise/config.local.toml"
 
 [tools]
-apm = "latest"
+# Shell & Environment
+chezmoi = "latest"
+direnv = "latest"
+starship = "latest"
+zoxide = "latest"
+
+# CLI Utilities
 bat = "latest"
 bottom = "latest"
-chezmoi = "latest"
-claude-code = "latest"
-direnv = "latest"
 fd = "latest"
 fzf = "latest"
-gh = "latest"
-ghq = "latest"
-herdr = "latest"
 jq = "latest"
-lazygit = "latest"
-marp-cli = "latest"
-neovim = "latest"
-node = "lts"
 ripgrep = "latest"
-rtk = "latest"
-starship = "latest"
-uv = "latest"
 yazi = "latest"
 yq = "latest"
-zoxide = "latest"
+
+# Editor
+neovim = "latest"
+
+# Git
+gh = "latest"
+ghq = "latest"
+lazygit = "latest"
+
+# Languages / Runtimes
+node = "lts"
+uv = "latest"
+
+# AI
+apm = "latest"
+claude-code = "latest"
+herdr = "latest"
+rtk = "latest"
 
 # Docker
 docker-cli = "latest"
 docker-compose = "latest"
 "aqua:docker/buildx" = "latest"
 
+# Others
+marp-cli = "latest"
+
 {{- /* OS-specific tools */ -}}
 {{- if eq .chezmoi.os "darwin" }}
+
 # macOS
 colima = "latest"
 lima = "latest"
 {{- end }}
 {{- if eq .chezmoi.os "linux" }}
+
 # Linux (macOS uses brew:eza, Windows uses winget:eza-community.eza)
 eza = "latest"
 {{- end }}
