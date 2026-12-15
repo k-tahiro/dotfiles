@@ -85,10 +85,10 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 ### MCP サーバー設定
 
-MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布する。リポジトリで管理する定義（共通・Private）は `.chezmoidata/apm.yaml` に純粋な YAML データとして分離し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）がマージロジックのみを担当する。
+MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する（YAML 定義ブロックとマージ処理を 1 ファイルにまとめているため `chezmoi edit ~/.apm/apm.yml` でそのまま編集できる）。
 
 - `targets` は `lookPath` で導入済みツールを判定して動的に出し分ける。
-- リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `.chezmoidata/apm.yaml` を参照）。
+- リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -168,8 +168,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
-| `.chezmoidata/apm.yaml` | APM の共通・Private 依存定義（`private_dot_apm/modify_apm.yml` から参照） |
-| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（`.chezmoidata/apm.yaml` の定義を補完し、ローカル追記を保持） |
+| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
