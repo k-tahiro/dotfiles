@@ -1,0 +1,63 @@
+{{- /* chezmoi:modify-template */ -}}
+
+{{- /* ---- 管理定義（普段の追加・削除はここを編集） ---- */ -}}
+{{- $spec := fromYaml `
+name: k-tahiro
+version: 1.0.0
+description: APM project for k-tahiro
+author: k-tahiro
+includes: auto
+common:
+  apm:
+    - mattpocock/skills
+    - nanaism/yomiyasu
+  mcp:
+    - name: io.github.github/github-mcp-server
+      transport: http
+      headers:
+        Authorization: "Bearer ${GITHUB_TOKEN}"
+    - oraios/serena
+private:
+  apm:
+    - helpfeel/cosense-cli
+    - langfuse/skills
+    - typesafe-ai/skills
+  mcp: []
+` -}}
+
+{{- /* ---- マージ処理 ---- */ -}}
+{{- $config := fromYaml (default "" .chezmoi.stdin) -}}
+{{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
+
+{{- $managedApm := default (list) $spec.common.apm -}}
+{{- $managedMcp := default (list) $spec.common.mcp -}}
+{{- if not .isWork -}}
+  {{- $managedApm = concat $managedApm (default (list) $spec.private.apm) -}}
+  {{- $managedMcp = concat $managedMcp (default (list) $spec.private.mcp) -}}
+{{- end -}}
+
+{{- $deps := default (dict) (index $config "dependencies") -}}
+{{- $apm := default (list) (index $deps "apm") -}}
+{{- range $managedApm -}}
+  {{- if not (has . $apm) -}}{{- $apm = append $apm . -}}{{- end -}}
+{{- end -}}
+
+{{- $mcp := default (list) (index $deps "mcp") -}}
+{{- range $managedMcp -}}
+  {{- $key := . -}}
+  {{- if kindIs "map" . -}}{{- $key = index . "name" -}}{{- end -}}
+  {{- if not (contains $key (toJson $mcp)) -}}{{- $mcp = append $mcp . -}}{{- end -}}
+{{- end -}}
+
+{{- $deps = setValueAtPath "apm" $apm $deps -}}
+{{- $deps = setValueAtPath "mcp" $mcp $deps -}}
+{{- $config = mergeOverwrite $config (dict
+  "name" $spec.name
+  "version" $spec.version
+  "description" $spec.description
+  "author" $spec.author
+  "includes" $spec.includes
+  "scripts" (default (dict) (index $config "scripts"))
+) -}}
+{{- $config = setValueAtPath "dependencies" $deps $config -}}
+{{- $config | toYaml -}}

@@ -85,14 +85,10 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 ### MCP サーバー設定
 
-MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Single Source of Truth は `private_dot_apm/apm.yml.tmpl`（→ `~/.apm/apm.yml`）の `dependencies.mcp`：
+MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する（YAML 定義ブロックとマージ処理を 1 ファイルにまとめているため `chezmoi edit ~/.apm/apm.yml` でそのまま編集できる）。
 
-| サーバー | 定義 |
-|---|---|
-| `github` | `github-mcp-server-stdio`（`dot_local/bin/executable_github-mcp-server-stdio`） |
-| `serena` | `oraios/serena` |
-
-`targets` は `lookPath` で `claude` / `codex` / `opencode` の有無を判定し、存在するツールにのみ MCP 設定を配布する。`github-mcp-server-stdio` はトークンを設定ファイルに保存せず、起動のたびに `gh auth token` から取得する。
+- 配備先（`targets`）はリポジトリ側で固定せず、APM の自動検出またはローカル設定（`~/.apm/config.json` や `~/.apm/apm.yml` の `targets`）に委ねる。
+- リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -108,16 +104,11 @@ MCP サーバーは APM（mise の `[tools]` で導入）で配布する。Singl
 
 ### ツール管理の責務分担
 
-**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLIツール・言語ランタイム・システムパッケージを集約する。
+**Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLI ツール・言語ランタイム（`[tools]`）とシステムパッケージ（`[bootstrap.packages]`）を集約する。
 
-- **`[tools]`** — CLI と言語ランタイム。`bat`, `bottom`, `bun`, `chezmoi`, `direnv`, `eza`, `fd`, `fzf`, `gh`, `ghq`, `herdr`, `jq`, `lazygit`, `neovim`, `node` (lts), `ripgrep`, `rtk`, `starship`, `uv`, `yazi`, `yq`, `zoxide` など。Work 限定: `aws-cli`, `azure-cli`, `claude-code`, `copilot-cli`, `codex`, `crane`, `docker-cli`, `docker-compose`, `terraform` (1.9.7 pin), `aqua:DataDog/pup`, `aqua:docker/buildx`。Private 限定: `opencode`
-- **`[bootstrap.packages]`** — バックエンド指定付きのパッケージ
-  - `apt:` — Linux（`apt` がある場合）。例: `build-essential`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
-  - `brew:` — macOS の CLI パッケージ。例: `gcc`, `git-secret`, `gnupg`（work のみ）
-  - `brew-cask:` — macOS の GUI アプリ。例: `arc`, `claude`, `codex-app`, `ghostty`, `karabiner-elements`, `raycast`, `rectangle`, `visual-studio-code`, `zed`, `zen`
-  - `aqua:` — GitHub API 依存の強いツール（`DataDog/pup`, `docker/buildx`）
-
-> Homebrew 自体は mise の `brew:` / `brew-cask:` バックエンドのランタイム依存としてのみ動作する。Homebrew を直接インストールするスクリプトは存在しない。
+- リポジトリで宣言的に管理するのは**共通**と **Private（`not .isWork`）** のみ。
+- マシン固有・アドホックな依存関係は `[settings.write_targets]` により chezmoi 管理外の `~/.config/mise/config.local.toml` へ書き出す設計とし、`config.toml` と分離する（`[settings]` のローカル上書きも同ファイルで行う）。
+- OS 固有のシステムパッケージは `[bootstrap.packages]` に集約し、Homebrew 自体は mise バックエンドのランタイム依存としてのみ扱う（直接インストールするスクリプトは持たない）。具体的な一覧は `dot_config/mise/config.toml.tmpl` を参照する。
 
 mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_02_mise_apply.sh.tmpl`、日次アップグレードは `run_after_03_mise_upgrade.sh` で運用する。
 
@@ -177,7 +168,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
-| `private_dot_apm/apm.yml.tmpl` | APM プロジェクト定義（MCP サーバーの Single Source of Truth） |
+| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
