@@ -25,11 +25,6 @@ private:
   mcp: []
 ` -}}
 
-{{- $targets := list -}}
-{{- if lookPath "claude" -}}{{- $targets = append $targets "claude" -}}{{- end -}}
-{{- if lookPath "codex" -}}{{- $targets = append $targets "codex" -}}{{- end -}}
-{{- if lookPath "opencode" -}}{{- $targets = append $targets "opencode" -}}{{- end -}}
-
 {{- /* ---- マージ処理 ---- */ -}}
 {{- $config := fromYaml (default "" .chezmoi.stdin) -}}
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
@@ -64,6 +59,5 @@ private:
   "includes" $spec.includes
   "scripts" (default (dict) (index $config "scripts"))
 ) -}}
-{{- $config = setValueAtPath "targets" $targets $config -}}
 {{- $config = setValueAtPath "dependencies" $deps $config -}}
 {{- $config | toYaml -}}

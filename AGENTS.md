@@ -87,7 +87,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する（YAML 定義ブロックとマージ処理を 1 ファイルにまとめているため `chezmoi edit ~/.apm/apm.yml` でそのまま編集できる）。
 
-- `targets` は `lookPath` で導入済みツールを判定して動的に出し分ける。
+- 配備先（`targets`）はリポジトリ側で固定せず、APM の自動検出またはローカル設定（`~/.apm/config.json` や `~/.apm/apm.yml` の `targets`）に委ねる。
 - リポジトリで明示管理するのは共通と Private（`not .isWork`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
