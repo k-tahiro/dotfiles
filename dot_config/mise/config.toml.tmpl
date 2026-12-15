@@ -5,6 +5,7 @@
 "apt:zsh-syntax-highlighting" = "latest"
 {{- end }}
 {{- if eq .chezmoi.os "darwin" }}
+"brew:eza" = "latest"
 "brew:gcc" = "latest"
 "brew:zsh-autosuggestions" = "latest"
 "brew:zsh-syntax-highlighting" = "latest"
@@ -68,7 +69,7 @@ zoxide = "latest"
 colima = "latest"
 lima = "latest"
 {{- end }}
-{{- if ne .chezmoi.os "windows" }}
-# Unix (Windows uses winget:eza-community.eza)
+{{- if eq .chezmoi.os "linux" }}
+# Linux (macOS uses brew:eza, Windows uses winget:eza-community.eza)
 eza = "latest"
 {{- end }}
