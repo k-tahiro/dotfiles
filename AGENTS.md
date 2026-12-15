@@ -61,11 +61,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 
 ### テンプレート変数
 
-`.chezmoidata/` 配下のデータファイルと、`.chezmoi.toml.tmpl` で計算される変数を使う。
-
-**`.chezmoidata/` 配下**（chezmoi が自動ロード）：
-
-- `claude.json` — Claude Code の permissions / hooks / env 設定
+`.chezmoi.toml.tmpl` で計算される変数を使う。
 
 **`.chezmoi.toml.tmpl` で計算**:
 
@@ -97,7 +93,7 @@ MCP サーバーおよびエージェントスキルは APM（mise 管理）で�
 - `url` は commit SHA でピン留めし、`checksum.sha256` と**セットで**更新する。更新手順はファイル内のコメントに記載。
 - `claude` 未導入の環境では、配布も hook 登録も行わない（`lookPath` で判定）。
 - 登録前に `contains` で重複チェックするので、apply を繰り返しても増えない。手で消せば次の apply で戻る。
-- Claude Code 専用。Codex / OpenCode には効かない。
+- Claude Code 専用。
 
 ### ツール管理の責務分担
 
@@ -162,15 +158,12 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | ファイル | 用途 |
 |---|---|
 | `.chezmoi.toml.tmpl` | chezmoi 本体設定・OS 検出・プロンプト・data 変数・auto commit/push |
-| `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
+| `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（General / OS / Claude Code の3セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
-| `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
 | `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
-| `dot_codex/modify_config.toml` | `~/.codex/config.toml` への modify-template（`project_doc_fallback_filenames` に `CLAUDE.md` を追加） |
-| `dot_codex/modify_AGENTS.md` | `~/.codex/AGENTS.md` への modify-template（内容は素通し） |
 
 ### `dot_config/` 配下
 
@@ -178,12 +171,11 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 |---|---|
 | `dot_config/mise/config.toml.tmpl` | ツール管理の **Single Source of Truth**（`[tools]` / `[bootstrap.packages]`） |
 | `dot_config/zsh/dot_zshrc.tmpl` | Zsh 設定（基本設定・fzf・エイリアス・関数・プラグイン・Starship） |
-| `dot_config/zsh/dot_zprofile.tmpl` | Zsh profile（`mise activate` / `direnv` / `EDITOR=nvim` / `GITHUB_PAT` / macOS LM Studio PATH） |
-| `dot_config/git/config` | Git 設定（user / credential helper / pull.rebase / `prune-branches` alias） |
+| `dot_config/zsh/dot_zprofile` | Zsh profile（`mise activate` / `direnv` / `EDITOR=nvim` / `GITHUB_PAT`） |
+| `dot_config/git/config.tmpl` | Git 設定（user / credential helper / pull.rebase / `prune-branches` alias / `includeIf`） |
+| `dot_config/git/config-chezmoi` | chezmoi リポジトリ用の Git 設定（個人メール以外の環境で `includeIf` 適用） |
 | `dot_config/ghostty/config.ghostty` | Ghostty ターミナル設定（font-family ほか） |
 | `dot_config/private_karabiner/private_karabiner.json` | Karabiner-Elements キーリマップ（macOS のみ、mode 600） |
 | `dot_config/starship.toml` | Starship プロンプト（catppuccin テーマ） |
 | `dot_config/yazi/yazi.toml` | Yazi ファイルマネージャ レイアウト |
 | `dot_config/herdr/config.toml` | herdr（AI ターミナル）設定（catppuccin テーマ、cwd 追従、sound off） |
-| `dot_config/opencode/modify_opencode.json` | `~/.config/opencode.json` への modify-template（`plugin` に `oh-my-opencode-slim` を設定） |
-| `dot_config/opencode/modify_oh-my-opencode-slim.json` | `~/.config/oh-my-opencode-slim.json` の multiplexer レイアウト patch |
