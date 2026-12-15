@@ -1,6 +1,6 @@
 ## このリポジトリについて
 
-[chezmoi](https://www.chezmoi.io/) を使ったdotfiles管理リポジトリ。Windows / macOS / Linux (WSL含む) のマルチOS環境に対応し、Work/Private・GUI有無で設定を切り替える。
+[chezmoi](https://www.chezmoi.io/) を使ったdotfiles管理リポジトリ。Windows / macOS / Linux (WSL含む) のマルチOS環境に対応し、OS・GUI有無・メールアドレスに応じて設定を切り替える。
 
 ## 開発ワークフロー（AI エージェント必須）
 
@@ -72,7 +72,6 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 | 変数 | 意味 |
 |---|---|
 | `data.isWsl` | WSL 環境か（`.chezmoi.os == "linux"` かつ kernel に `microsoft` を含む） |
-| `data.isPrivate` | `promptBool "Is this a private machine"`（既定: false） |
 | `data.isHeadless` | `promptBool "Is this a headless machine"`（既定: Windows / macOS 以外で true） |
 | `data.brewPrefix` | `/opt/homebrew`（macOS）/ `/home/linuxbrew/.linuxbrew`（その他） |
 | `data.brewBin` | `${brewPrefix}/bin/brew` |
@@ -88,7 +87,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 MCP サーバーおよびエージェントスキルは APM（mise 管理）で配布し、`private_dot_apm/modify_apm.yml`（→ `~/.apm/apm.yml`）で管理する（YAML 定義ブロックとマージ処理を 1 ファイルにまとめているため `chezmoi edit ~/.apm/apm.yml` でそのまま編集できる）。
 
 - 配備先（`targets`）はリポジトリ側で固定せず、APM の自動検出またはローカル設定（`~/.apm/config.json` や `~/.apm/apm.yml` の `targets`）に委ねる。
-- リポジトリで明示管理するのは共通と Private（`.isPrivate`）のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
+- リポジトリで明示管理するのは全端末共通のみとし、`modify-template` によりローカルでアドホックに追加されたエントリを保持しつつ不足分だけ補完する（具体的な一覧は `private_dot_apm/modify_apm.yml` を参照）。
 
 > かつて `.chezmoidata/mcp.toml` と `modify_*` テンプレートで work/private を出し分けていたが、APM 移行に伴い削除済み。
 
@@ -106,15 +105,15 @@ MCP サーバーおよびエージェントスキルは APM（mise 管理）で�
 
 **Single Source of Truth は mise**（`dot_config/mise/config.toml.tmpl`）。CLI ツール・言語ランタイム（`[tools]`）とシステムパッケージ（`[bootstrap.packages]`）を集約する。
 
-- リポジトリで宣言的に管理するのは**共通**と **Private（`.isPrivate`）** のみ。
-- マシン固有・アドホックな依存関係は `[settings.write_targets]` により chezmoi 管理外の `~/.config/mise/config.local.toml` へ書き出す設計とし、`config.toml` と分離する（`[settings]` のローカル上書きも同ファイルで行う）。
+- リポジトリで宣言的に管理するのは**全端末共通**のみ。
+- Work / Private を問わず端末固有・アドホックな依存関係は `[settings.write_targets]` により chezmoi 管理外の `~/.config/mise/config.local.toml` へ書き出す設計とし、`config.toml` と分離する（`[settings]` のローカル上書きも同ファイルで行う）。
 - OS 固有のシステムパッケージは `[bootstrap.packages]` に集約し、Homebrew 自体は mise バックエンドのランタイム依存としてのみ扱う（直接インストールするスクリプトは持たない）。具体的な一覧は `dot_config/mise/config.toml.tmpl` を参照する。
 
 mise 本体の導入は `run_once_before_01_mise_install.sh`（公式インストーラ）。config の反映は `run_onchange_after_02_mise_apply.sh.tmpl`、日次アップグレードは `run_after_03_mise_upgrade.sh` で運用する。
 
 ### 環境分岐の仕組み
 
-`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isPrivate` / `data.isHeadless` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
+`.chezmoi.toml.tmpl` で初回セットアップ時にプロンプト入力し、`data.isHeadless` / `data.email` を確定する。OS 判定は自動（`$isWindows` / `$isMac` / `$isWsl` / `$isLinux`）。これらは `.chezmoiignore.tmpl` と各テンプレートファイルの条件分岐で使われる。
 
 ### スクリプト実行条件
 
@@ -168,7 +167,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（always / not-darwin / no-claude / no-codex / no-opencode の5セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `.chezmoidata/claude.json` | Claude Code の permissions / hooks / env 設定 |
-| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通・Private 定義を補完し、ローカル追記を保持） |
+| `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
