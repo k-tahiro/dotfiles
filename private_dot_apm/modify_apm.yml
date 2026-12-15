@@ -7,11 +7,11 @@ version: 1.0.0
 description: APM project for k-tahiro
 author: k-tahiro
 includes: auto
-# lookPath で実体が存在するツールのみ targets に出力する
-target_candidates:
-  - claude
-  - codex
-  - opencode
+# target 名: lookPath で存在確認するコマンド名
+target_commands:
+  claude: claude
+  codex: codex
+  opencode: opencode
 common:
   apm:
     - mattpocock/skills
@@ -35,8 +35,8 @@ private:
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
 
 {{- $targets := list -}}
-{{- range $spec.target_candidates -}}
-  {{- if lookPath . -}}{{- $targets = append $targets . -}}{{- end -}}
+{{- range $target, $cmd := $spec.target_commands -}}
+  {{- if lookPath $cmd -}}{{- $targets = append $targets $target -}}{{- end -}}
 {{- end -}}
 
 {{- $managedApm := default (list) $spec.common.apm -}}
