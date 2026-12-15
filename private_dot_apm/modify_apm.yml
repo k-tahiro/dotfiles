@@ -7,7 +7,7 @@ version: 1.0.0
 description: APM project for k-tahiro
 author: k-tahiro
 includes: auto
-common:
+dependencies:
   apm:
     - mattpocock/skills
     - nanaism/yomiyasu
@@ -17,33 +17,20 @@ common:
       headers:
         Authorization: "Bearer ${GITHUB_TOKEN}"
     - oraios/serena
-private:
-  apm:
-    - helpfeel/cosense-cli
-    - langfuse/skills
-    - typesafe-ai/skills
-  mcp: []
 ` -}}
 
 {{- /* ---- マージ処理 ---- */ -}}
 {{- $config := fromYaml (default "" .chezmoi.stdin) -}}
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
 
-{{- $managedApm := default (list) $spec.common.apm -}}
-{{- $managedMcp := default (list) $spec.common.mcp -}}
-{{- if not .isWork -}}
-  {{- $managedApm = concat $managedApm (default (list) $spec.private.apm) -}}
-  {{- $managedMcp = concat $managedMcp (default (list) $spec.private.mcp) -}}
-{{- end -}}
-
 {{- $deps := default (dict) (index $config "dependencies") -}}
 {{- $apm := default (list) (index $deps "apm") -}}
-{{- range $managedApm -}}
+{{- range (default (list) $spec.dependencies.apm) -}}
   {{- if not (has . $apm) -}}{{- $apm = append $apm . -}}{{- end -}}
 {{- end -}}
 
 {{- $mcp := default (list) (index $deps "mcp") -}}
-{{- range $managedMcp -}}
+{{- range (default (list) $spec.dependencies.mcp) -}}
   {{- $key := . -}}
   {{- if kindIs "map" . -}}{{- $key = index . "name" -}}{{- end -}}
   {{- if not (contains $key (toJson $mcp)) -}}{{- $mcp = append $mcp . -}}{{- end -}}

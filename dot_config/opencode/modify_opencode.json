@@ -1,5 +1,0 @@
-{{- /* chezmoi:modify-template */ -}}
-{{- $plugin := list "oh-my-opencode-slim" -}}
-{{- $config := fromJson (default "{}" .chezmoi.stdin) -}}
-{{- $config = set $config "plugin" $plugin -}}
-{{- $config | toPrettyJson -}}

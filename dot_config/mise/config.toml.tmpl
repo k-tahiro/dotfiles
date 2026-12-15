@@ -72,20 +72,3 @@ lima = "latest"
 # Unix (Windows uses winget:eza-community.eza)
 eza = "latest"
 {{- end }}
-
-{{- if not .isWork }}
-# OpenCode
-opencode = "latest"
-bun = "latest"
-
-# Pi
-pi = "latest"
-
-# DeepSeek Harness
-"npm:@deepseek-ai/dsh" = { version = "latest", prerelease = true }
-pnpm = "latest"
-
-# Others
-"npm:zenn-cli" = "latest"
-"npm:@helpfeel/cosense-cli" = "latest"
-{{- end }}

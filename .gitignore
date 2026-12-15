@@ -1,6 +1,14 @@
 ### Local settings ###
 *.local
+*.local.*
 
 ### Git worktrees ###
 .worktrees/
 .claude/worktrees/
+
+### Tool generated ###
+.serena/
+
+### OS ###
+.DS_Store
+Thumbs.db
