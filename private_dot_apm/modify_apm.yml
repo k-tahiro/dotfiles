@@ -7,11 +7,6 @@ version: 1.0.0
 description: APM project for k-tahiro
 author: k-tahiro
 includes: auto
-# target 名: lookPath で存在確認するコマンド名
-target_commands:
-  claude: claude
-  codex: codex
-  opencode: opencode
 common:
   apm:
     - mattpocock/skills
@@ -30,14 +25,14 @@ private:
   mcp: []
 ` -}}
 
+{{- $targets := list -}}
+{{- if lookPath "claude" -}}{{- $targets = append $targets "claude" -}}{{- end -}}
+{{- if lookPath "codex" -}}{{- $targets = append $targets "codex" -}}{{- end -}}
+{{- if lookPath "opencode" -}}{{- $targets = append $targets "opencode" -}}{{- end -}}
+
 {{- /* ---- マージ処理 ---- */ -}}
 {{- $config := fromYaml (default "" .chezmoi.stdin) -}}
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
-
-{{- $targets := list -}}
-{{- range $target, $cmd := $spec.target_commands -}}
-  {{- if lookPath $cmd -}}{{- $targets = append $targets $target -}}{{- end -}}
-{{- end -}}
 
 {{- $managedApm := default (list) $spec.common.apm -}}
 {{- $managedMcp := default (list) $spec.common.mcp -}}
