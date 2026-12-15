@@ -7,7 +7,8 @@ version: 1.0.0
 description: APM project for k-tahiro
 author: k-tahiro
 includes: auto
-targets:
+# lookPath で実体が存在するツールのみ targets に出力する
+target_candidates:
   - claude
   - codex
   - opencode
@@ -34,7 +35,7 @@ private:
 {{- if not (kindIs "map" $config) -}}{{- $config = dict -}}{{- end -}}
 
 {{- $targets := list -}}
-{{- range $spec.targets -}}
+{{- range $spec.target_candidates -}}
   {{- if lookPath . -}}{{- $targets = append $targets . -}}{{- end -}}
 {{- end -}}
 
