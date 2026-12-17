@@ -2,7 +2,7 @@
 {{- $isWsl := and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
 
 {{- $defaultEmail := "14054951+k-tahiro@users.noreply.github.com" -}}
-{{- $email := promptString "Please enter your email for GitHub." $defaultEmail -}}
+{{- $email := promptString "GitHub email address" $defaultEmail -}}
 
 {{- if $isWindows }}
 # Windows 固有設定（pager はトップレベルキーのため [data] より前に配置）
