@@ -165,7 +165,7 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
 | `AppData/Roaming/` | Windows で `%APPDATA%` を参照する設定（`herdr` / `uv` / `yazi`）を `dot_config/` から `include` で展開（Windows のみ） |
-| `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | PowerShell 7 プロファイル（`mise activate pwsh`・`profile.local.ps1` 読み込み、Windows のみ） |
+| `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | PowerShell 7 プロファイル（`mise`・`starship`・`zoxide`・`direnv`・`PSReadLine` / `fzf` 連携・エイリアス・カスタム関数・`profile.local.ps1` 読み込み、Windows のみ） |
 
 ### `dot_config/` 配下
 
