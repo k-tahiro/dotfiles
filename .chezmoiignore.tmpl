@@ -5,19 +5,32 @@ CLAUDE.md
 AGENTS.md
 
 ### OS ###
-{{ if ne .chezmoi.os "darwin" }}
+{{- if ne .chezmoi.os "darwin" }}
+.config/ghostty
 .config/karabiner
-{{ end }}
-{{ if ne .chezmoi.os "windows" }}
+{{- end }}
+{{- if ne .chezmoi.os "windows" }}
 .chezmoiscripts/*.ps1
-Documents/PowerShell
-{{ else }}
+AppData
+Documents
+{{- else }}
 .chezmoiscripts/*.sh
 .zshenv
 .config/zsh
-{{ end }}
+.config/herdr
+.config/uv
+.config/yazi
+{{- end }}
 
-### Claude Code ###
-{{ if not (lookPath "claude") }}
+### Email ###
+{{- if eq (get . "email") "14054951+k-tahiro@users.noreply.github.com" }}
+.config/git/config-chezmoi
+{{- end }}
+
+### Tools ###
+{{- if not (lookPath "claude") }}
 .claude
-{{ end }}
+{{- end }}
+{{- if not (lookPath "vim") }}
+.vimrc
+{{- end }}
