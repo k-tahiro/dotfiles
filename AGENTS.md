@@ -164,13 +164,13 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
+| `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | PowerShell 7 プロファイル（`mise activate pwsh`・`profile.local.ps1` 読み込み、Windows のみ） |
 
 ### `dot_config/` 配下
 
 | パス | 用途 |
 |---|---|
 | `dot_config/mise/config.toml.tmpl` | ツール管理の **Single Source of Truth**（`[tools]` / `[bootstrap.packages]`） |
-| `dot_config/powershell/profile.ps1` | PowerShell 7 プロファイル（`mise activate pwsh`・ローカル上書き読み込み。`Documents/PowerShell` から参照） |
 | `dot_config/zsh/dot_zshrc.tmpl` | Zsh 設定（基本設定・fzf・エイリアス・関数・プラグイン・Starship） |
 | `dot_config/zsh/dot_zprofile` | Zsh profile（`mise activate` / `direnv` / `EDITOR=nvim` / `GITHUB_PAT`） |
 | `dot_config/git/config.tmpl` | Git 設定（user / credential helper / pull.rebase / `prune-branches` alias / `includeIf`） |
