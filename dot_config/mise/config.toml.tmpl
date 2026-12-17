@@ -7,7 +7,6 @@
 {{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 # macOS - CLI
-"brew:eza" = "latest"
 "brew:gcc" = "latest"
 "brew:zsh-autosuggestions" = "latest"
 "brew:zsh-syntax-highlighting" = "latest"
@@ -38,7 +37,6 @@
 # Windows (winget)
 "winget:Git.MinGit" = "latest"
 "winget:Microsoft.PowerShell" = "latest"
-"winget:eza-community.eza" = "latest"
 {{- end }}
 
 [settings]
@@ -59,6 +57,7 @@ zoxide = "latest"
 # CLI Utilities
 bat = "latest"
 bottom = "latest"
+eza = "latest"
 fd = "latest"
 fzf = "latest"
 jq = "latest"
@@ -101,9 +100,4 @@ marp-cli = "latest"
 # macOS
 colima = "latest"
 lima = "latest"
-{{- end }}
-{{- if eq .chezmoi.os "linux" }}
-
-# Linux (macOS uses brew:eza, Windows uses winget:eza-community.eza)
-eza = "latest"
 {{- end }}
