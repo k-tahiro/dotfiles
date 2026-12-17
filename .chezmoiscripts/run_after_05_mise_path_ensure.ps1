@@ -1,10 +1,12 @@
 $ErrorActionPreference = 'Stop'
 
-# Ensure %LOCALAPPDATA%\mise\shims is persisted at the front of the User PATH
-# (ASCII-only for Windows PowerShell 5.1 without BOM).
+# Ensure %LOCALAPPDATA%\mise\shims and %USERPROFILE%\.local\bin are persisted
+# at the front of the User PATH (ASCII-only for Windows PowerShell 5.1 without BOM).
 
-$targetEntry = '%LOCALAPPDATA%\mise\shims'
-$targetExpanded = [System.Environment]::ExpandEnvironmentVariables($targetEntry).TrimEnd('\')
+$targetEntries = @(
+    '%LOCALAPPDATA%\mise\shims',
+    '%USERPROFILE%\.local\bin'
+)
 
 $envKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
 if ($null -eq $envKey) {
@@ -12,7 +14,7 @@ if ($null -eq $envKey) {
     exit 1
 }
 
-$updated = $false
+$addedEntries = @()
 try {
     $rawPath = [string]$envKey.GetValue(
         'Path',
@@ -21,25 +23,33 @@ try {
     )
 
     $entries = @($rawPath -split ';' | Where-Object { $_ -ne '' })
-    $alreadyPresent = $false
-    foreach ($entry in $entries) {
-        $expanded = [System.Environment]::ExpandEnvironmentVariables($entry).TrimEnd('\')
-        if ($expanded -ieq $targetExpanded) {
-            $alreadyPresent = $true
-            break
+    $expandedEntries = @($entries | ForEach-Object {
+        [System.Environment]::ExpandEnvironmentVariables($_).TrimEnd('\')
+    })
+
+    foreach ($targetEntry in $targetEntries) {
+        $targetExpanded = [System.Environment]::ExpandEnvironmentVariables($targetEntry).TrimEnd('\')
+        $alreadyPresent = $false
+        foreach ($expanded in $expandedEntries) {
+            if ($expanded -ieq $targetExpanded) {
+                $alreadyPresent = $true
+                break
+            }
+        }
+        if (-not $alreadyPresent) {
+            $addedEntries += $targetEntry
         }
     }
 
-    if (-not $alreadyPresent) {
-        $newPath = (@($targetEntry) + $entries) -join ';'
+    if ($addedEntries.Count -gt 0) {
+        $newPath = ($addedEntries + $entries) -join ';'
         $envKey.SetValue('Path', $newPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
-        $updated = $true
     }
 } finally {
     $envKey.Dispose()
 }
 
-if (-not $updated) {
+if ($addedEntries.Count -eq 0) {
     exit 0
 }
 
@@ -75,4 +85,4 @@ public static extern IntPtr SendMessageTimeout(
     Write-Warning "Failed to broadcast WM_SETTINGCHANGE: $_"
 }
 
-Write-Host "Added $targetEntry to User PATH. Restart shells or apps to apply."
+Write-Host "Added $($addedEntries -join ', ') to User PATH. Restart shells or apps to apply."

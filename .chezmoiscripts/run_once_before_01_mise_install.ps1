@@ -18,16 +18,24 @@ if (Get-Command mise -ErrorAction SilentlyContinue) {
     exit 0
 }
 
-if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Write-Error "winget is not available. Please install mise manually."
-    exit 1
+Write-Host "Installing mise via official installer..."
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+} catch {
+    Write-Warning "Failed to enable TLS 1.2: $_"
 }
 
-Write-Host "Installing mise via winget..."
-winget install --id jdx.mise -e --silent --accept-source-agreements --accept-package-agreements
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "winget install jdx.mise failed with exit code $LASTEXITCODE."
-    exit $LASTEXITCODE
+$prevHelp = $env:MISE_INSTALL_HELP
+try {
+    $env:MISE_INSTALL_HELP = '0'
+    $installer = Invoke-RestMethod -Uri 'https://mise.run/powershell'
+    Invoke-Expression $installer
+} finally {
+    if ($null -eq $prevHelp) {
+        Remove-Item Env:MISE_INSTALL_HELP -ErrorAction SilentlyContinue
+    } else {
+        $env:MISE_INSTALL_HELP = $prevHelp
+    }
 }
 
 Refresh-Path
