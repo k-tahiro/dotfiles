@@ -158,12 +158,13 @@ run_<timing>[_<position>]_<NN>_<tool>[_<descriptor>]_<action>.sh[.tmpl]
 | ファイル | 用途 |
 |---|---|
 | `.chezmoi.toml.tmpl` | chezmoi 本体設定・OS 検出・プロンプト・data 変数・auto commit/push |
-| `.chezmoiignore.tmpl` | OS / CLI ツール有無で dotfile ソースを除外（General / OS / Claude Code の3セクション） |
+| `.chezmoiignore.tmpl` | OS / メール / CLI ツール有無で dotfile ソースを除外（General / OS / Email / Tools の4セクション） |
 | `.chezmoiexternal.toml.tmpl` | 外部ファイルの取得定義（`~/.claude/hooks/japanese-guard.py` を commit SHA ピン留めで配布） |
 | `private_dot_apm/modify_apm.yml` | `~/.apm/apm.yml` への modify-template（共通定義を補完し、ローカル追記を保持） |
 | `dot_zshenv` | XDG ディレクトリ・`ZDOTDIR`・PATH・`.zshenv.local` の読み込み |
 | `dot_vimrc.tmpl` | 最小 vimrc（`defaults.vim` + fzf runtimepath） |
 | `dot_claude/modify_settings.json` | `~/.claude/settings.json` への modify-template（permissions / 日本語ガード hook を patch。既存の hook は保持し、重複登録しない） |
+| `AppData/Roaming/` | Windows で `%APPDATA%` を参照する設定（`herdr` / `uv` / `yazi`）を `dot_config/` から `include` で展開（Windows のみ） |
 | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | PowerShell 7 プロファイル（`mise activate pwsh`・`profile.local.ps1` 読み込み、Windows のみ） |
 
 ### `dot_config/` 配下
