@@ -68,7 +68,7 @@ chezmoi固有のプレフィックス・サフィックスでファイルの役�
 | 変数 | 意味 |
 |---|---|
 | `data.isWsl` | WSL 環境か（`.chezmoi.os == "linux"` かつ kernel に `microsoft` を含む） |
-| `data.email` | `promptString "Please enter your email for GitHub."`（個人用/Work の Git メール切替用） |
+| `data.email` | `promptString "GitHub email address"`（個人用/Work の Git メール切替用） |
 
 > テンプレートから OS を判定するときは `.chezmoi.os` を直接参照する。
 
