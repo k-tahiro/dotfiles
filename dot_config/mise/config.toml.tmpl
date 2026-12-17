@@ -18,7 +18,6 @@
 
 # macOS - Terminal & Editors
 "brew-cask:ghostty" = "latest"
-"brew-cask:visual-studio-code" = "latest"
 "brew-cask:zed" = "latest"
 
 # macOS - AI
@@ -34,9 +33,20 @@
 "brew-cask:scroll-reverser" = "latest"
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
-# Windows (winget)
+# Windows - CLI
 "winget:Git.MinGit" = "latest"
 "winget:Microsoft.PowerShell" = "latest"
+
+# Windows - Editor
+"winget:ZedIndustries.Zed" = "latest"
+
+# Windows - AI
+"winget:Anthropic.Claude" = "latest"
+
+# Windows - Apps & Utilities
+"winget:Mozilla.Firefox.ja" = "latest"
+"winget:Obsidian.Obsidian" = "latest"
+"winget:9PFXXSHC64H3" = "latest" # Raycast (Microsoft Store)
 {{- end }}
 
 [settings]
