@@ -20,7 +20,7 @@ if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
 
 mise self-update -y
 if ($LASTEXITCODE -ne 0) {
-    Write-Warning "mise self-update failed (possibly managed by winget). Continuing."
+    Write-Warning "mise self-update failed (binary locked or managed by an external package manager). Continuing."
 }
 
 mise bootstrap packages upgrade -y
