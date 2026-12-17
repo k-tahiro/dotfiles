@@ -42,7 +42,7 @@
 {{- end }}
 
 [settings]
-disable_backends = ["asdf", "ubi", "vfox"]
+disable_backends = ["asdf", "ubi"]
 
 # アドホックな依存関係は chezmoi 管理外の config.local.toml へ書き出す
 [settings.write_targets]
@@ -88,6 +88,9 @@ rtk = "latest"
 docker-cli = "latest"
 docker-compose = "latest"
 "aqua:docker/buildx" = "latest"
+
+# Cloud
+gcloud = "latest"
 
 # Others
 marp-cli = "latest"
