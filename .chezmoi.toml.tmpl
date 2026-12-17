@@ -9,7 +9,7 @@
 pager = ""
 
 [interpreters.ps1]
-    command = "powershell"
+    command = {{ if lookPath "pwsh" }}"pwsh"{{ else }}"powershell"{{ end }}
     args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
 
 {{- end }}
